@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backtest Analytics Pro — Comparativo E1 · E2 · E3</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #0b0f19;
+      --bg-surface: #111827;
+      --bg-card: #161f32;
+      --bg-card-hover: #1c273f;
+      --border: #243049;
+      --border-light: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-e1: #3b82f6;
+      --accent-e2: #10b981;
+      --accent-e3: #f59e0b;
+      --pos: #10b981;
+      --pos-bg: rgba(16, 185, 129, 0.14);
+      --neg: #ef4444;
+      --neg-bg: rgba(239, 68, 68, 0.14);
+      --neutral: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      font-size: 13px;
+      min-height: 100vh;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Top Navbar */
+    header {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 12px 24px;
+    }
+
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+
+    .status-dot.connected {
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: #475569;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      background: var(--bg-card);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Filter Bar */
+    .filter-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .filter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .filter-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: all 0.12s ease;
+      user-select: none;
+    }
+
+    .chip:hover {
+      border-color: #475569;
+      color: var(--text-primary);
+    }
+
+    .chip.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: #3b82f6;
+      color: #93c5fd;
+      font-weight: 600;
+    }
+
+    .chip.pro.active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
+    .chip.contra.active {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .date-inputs {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .date-inputs input {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 1150px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .kpi-card.general::before { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+    .kpi-card.e1::before { background: var(--accent-e1); }
+    .kpi-card.e2::before { background: var(--accent-e2); }
+    .kpi-card.e3::before { background: var(--accent-e3); }
+
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-model {
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-e1 { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .badge-e2 { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge-e3 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    .kpi-main-val {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .kpi-sub-item span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .kpi-sub-item strong {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Charts Layout */
+    .charts-row-2 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+    }
+
+    .charts-row-equal {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .charts-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 1150px) {
+      .charts-row-2, .charts-row-equal, .charts-row-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+
+    .chart-box.tall {
+      height: 310px;
+    }
+
+    .chart-box.short {
+      height: 220px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: right;
+    }
+
+    th, td {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .val-pos {
+      color: var(--pos);
+      font-weight: 600;
+    }
+
+    .val-neg {
+      color: var(--neg);
+      font-weight: 600;
+    }
+
+    .val-neu {
+      color: var(--text-secondary);
+    }
+
+    .pill-pos {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--pos-bg);
+      color: #34d399;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .pill-neg {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--neg-bg);
+      color: #f87171;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    /* Tabs for Detailed Breakdown Tables */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .input-group input {
+      background: var(--bg-base);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    pre.code-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 220px;
+      line-height: 1.45;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">RR</div>
+      <div>
+        <h1>Backtest Analytics Pro</h1>
+        <p>Comparativo de Ativos & Modelos de Entrada (E1 · E2 · E3)</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="status-pill" id="connectionStatus">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Modo Demonstração (Dados de Exemplo)</span>
+      </div>
+      <button class="btn btn-ghost" id="btnToggleDemo" title="Alternar entre dados de exemplo e dados reais">Usar Dados Exemplo</button>
+      <button class="btn" id="btnSync" title="Buscar registros atualizados do Google Sheets">↻ Sincronizar Sheets</button>
+      <button class="btn btn-primary" id="btnOpenConfig">⚙ Conectar Planilha</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Cross Filters -->
+  <section class="filter-panel">
+    <div class="filter-top">
+      <div class="filter-title">
+        <span>Filtros Cruzados Dinâmicos</span>
+        <span class="badge-model badge-e1" id="activeFilterCount">Todos os registros</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn btn-ghost" id="btnClearFilters" style="padding:4px 10px; font-size:11.5px;">Limpar Filtros</button>
+      </div>
+    </div>
+
+    <div class="filter-grid">
+      <div class="filter-group">
+        <div class="filter-label"><span>Ativos</span></div>
+        <div class="chip-group" id="filterAtivo"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label"><span>Horário</span></div>
+        <div class="chip-group" id="filterHorario"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label"><span>Liquidez (Liq.)</span></div>
+        <div class="chip-group" id="filterLiq"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label"><span>Order Flow (OF)</span></div>
+        <div class="chip-group" id="filterOF"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label"><span>Session Bias (S. BIAS)</span></div>
+        <div class="chip-group" id="filterSBIAS"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label"><span>Daily Bias (D. BIAS)</span></div>
+        <div class="chip-group" id="filterDBIAS"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label"><span>Dia da Semana</span></div>
+        <div class="chip-group" id="filterDia"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label"><span>Mês</span></div>
+        <div class="chip-group" id="filterMes"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label"><span>Período (Data)</span></div>
+        <div class="date-inputs">
+          <input type="date" id="dateStart" title="Data inicial" />
+          <span style="color:var(--text-muted)">→</span>
+          <input type="date" id="dateEnd" title="Data final" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI Cards -->
+  <section class="kpi-grid">
+    <div class="kpi-card general">
+      <div class="kpi-header">
+        <span class="kpi-title">Setups Filtrados</span>
+        <span class="badge-model" style="background:rgba(139,92,246,0.2);color:#c4b5fd;" id="kpiAssetScope">6 Ativos</span>
+      </div>
+      <div class="kpi-main-val mono" id="kpiTotalTrades">0</div>
+      <div class="kpi-sub-grid">
+        <div class="kpi-sub-item"><span>Melhor Modelo</span><strong id="kpiBestModel">-</strong></div>
+        <div class="kpi-sub-item"><span>Melhor Ativo</span><strong id="kpiBestAsset">-</strong></div>
+        <div class="kpi-sub-item"><span>Melhor Horário</span><strong id="kpiBestHour">-</strong></div>
+      </div>
+    </div>
+
+    <div class="kpi-card e1">
+      <div class="kpi-header">
+        <span class="kpi-title">Modelo E1</span>
+        <span class="badge-model badge-e1">E1</span>
+      </div>
+      <div class="kpi-main-val mono" id="kpiE1RR">0.00R</div>
+      <div class="kpi-sub-grid">
+        <div class="kpi-sub-item"><span>Win Rate</span><strong class="mono" id="kpiE1WR">0.0%</strong></div>
+        <div class="kpi-sub-item"><span>Média RR</span><strong class="mono" id="kpiE1Avg">0.00R</strong></div>
+        <div class="kpi-sub-item"><span>W / L / BE</span><strong class="mono" id="kpiE1WLB">0/0/0</strong></div>
+      </div>
+    </div>
+
+    <div class="kpi-card e2">
+      <div class="kpi-header">
+        <span class="kpi-title">Modelo E2</span>
+        <span class="badge-model badge-e2">E2</span>
+      </div>
+      <div class="kpi-main-val mono" id="kpiE2RR">0.00R</div>
+      <div class="kpi-sub-grid">
+        <div class="kpi-sub-item"><span>Win Rate</span><strong class="mono" id="kpiE2WR">0.0%</strong></div>
+        <div class="kpi-sub-item"><span>Média RR</span><strong class="mono" id="kpiE2Avg">0.00R</strong></div>
+        <div class="kpi-sub-item"><span>W / L / BE</span><strong class="mono" id="kpiE2WLB">0/0/0</strong></div>
+      </div>
+    </div>
+
+    <div class="kpi-card e3">
+      <div class="kpi-header">
+        <span class="kpi-title">Modelo E3</span>
+        <span class="badge-model badge-e3">E3</span>
+      </div>
+      <div class="kpi-main-val mono" id="kpiE3RR">0.00R</div>
+      <div class="kpi-sub-grid">
+        <div class="kpi-sub-item"><span>Win Rate</span><strong class="mono" id="kpiE3WR">0.0%</strong></div>
+        <div class="kpi-sub-item"><span>Média RR</span><strong class="mono" id="kpiE3Avg">0.00R</strong></div>
+        <div class="kpi-sub-item"><span>W / L / BE</span><strong class="mono" id="kpiE3WLB">0/0/0</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Equity Curve & Asset Comparison -->
+  <section class="charts-row-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Curva de Evolução Acumulada (RR) — E1 vs E2 vs E3</div>
+          <div class="card-subtitle">Crescimento sequencial operação a operação dentro dos filtros selecionados</div>
+        </div>
+      </div>
+      <div class="chart-box tall">
+        <canvas id="chartEquity"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Comparativo por Ativo (RR Acumulado)</div>
+          <div class="card-subtitle">Desempenho individual de cada modelo por ativo</div>
+        </div>
+      </div>
+      <div class="chart-box tall">
+        <canvas id="chartAssets"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Horário & Liquidez -->
+  <section class="charts-row-equal">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Desempenho por Horário (RR)</div>
+          <div class="card-subtitle">Comparativo entre janelas de entrada (8h às 12h)</div>
+        </div>
+      </div>
+      <div class="chart-box">
+        <canvas id="chartHorario"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Desempenho por Motivo de Liquidez (RR)</div>
+          <div class="card-subtitle">POI 1h · POI 15m · POI 5m · OF · FZN · AS · LND</div>
+        </div>
+      </div>
+      <div class="chart-box">
+        <canvas id="chartLiq"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contextos: OF, S. BIAS, D. BIAS -->
+  <section class="charts-row-3">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Order Flow (OF): Pró vs Contra</div>
+          <div class="card-subtitle">Retorno acumulado em RR por modelo</div>
+        </div>
+      </div>
+      <div class="chart-box short">
+        <canvas id="chartOF"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Session Bias (S. BIAS): Pró vs Contra</div>
+          <div class="card-subtitle">Retorno acumulado em RR por modelo</div>
+        </div>
+      </div>
+      <div class="chart-box short">
+        <canvas id="chartSBIAS"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Daily Bias (D. BIAS): Pró vs Contra</div>
+          <div class="card-subtitle">Retorno acumulado em RR por modelo</div>
+        </div>
+      </div>
+      <div class="chart-box short">
+        <canvas id="chartDBIAS"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dia da Semana & Mês -->
+  <section class="charts-row-equal">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Desempenho por Dia da Semana (RR)</div>
+          <div class="card-subtitle">Distribuição de retorno de segunda a domingo</div>
+        </div>
+      </div>
+      <div class="chart-box short">
+        <canvas id="chartDia"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Desempenho por Mês (RR)</div>
+          <div class="card-subtitle">Sazonalidade mensal de E1, E2 e E3</div>
+        </div>
+      </div>
+      <div class="chart-box short">
+        <canvas id="chartMes"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Detailed Matrix Table -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Tabela Analítica Comparativa</div>
+        <div class="card-subtitle">Métricas detalhadas (RR, Win Rate e Média RR) sem somar modelos diferentes</div>
+      </div>
+      <div class="tab-bar" id="matrixTabs">
+        <button class="tab-btn active" data-dim="ativo">Por Ativo</button>
+        <button class="tab-btn" data-dim="horario">Por Horário</button>
+        <button class="tab-btn" data-dim="liq">Por Liquidez</button>
+        <button class="tab-btn" data-dim="of">Por OF</button>
+        <button class="tab-btn" data-dim="sbias">Por S. BIAS</button>
+        <button class="tab-btn" data-dim="dbias">Por D. BIAS</button>
+        <button class="tab-btn" data-dim="dia">Por Dia</button>
+        <button class="tab-btn" data-dim="mes">Por Mês</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="matrixTable">
+        <thead>
+          <tr>
+            <th id="matrixDimHeader">Ativo</th>
+            <th>Setups</th>
+            <th>RR E1</th>
+            <th>WR E1</th>
+            <th>Média E1</th>
+            <th>RR E2</th>
+            <th>WR E2</th>
+            <th>Média E2</th>
+            <th>RR E3</th>
+            <th>WR E3</th>
+            <th>Média E3</th>
+            <th>Melhor Modelo</th>
+          </tr>
+        </thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Trade Log Table -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Histórico de Operações Filtradas</div>
+        <div class="card-subtitle" id="logSubtitle">Exibindo os registros mais recentes conforme os filtros acima</div>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="max-height: 420px; overflow-y: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Ativo</th>
+            <th>Data</th>
+            <th>Dia</th>
+            <th>Mês</th>
+            <th>Horário</th>
+            <th>E1 (RR)</th>
+            <th>E2 (RR)</th>
+            <th>E3 (RR)</th>
+            <th>Liq.</th>
+            <th>OF</th>
+            <th>S. BIAS</th>
+            <th>D. BIAS</th>
+          </tr>
+        </thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Config Modal -->
+<div class="modal-backdrop" id="configModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>Conectar com sua Planilha do Google Sheets</h2>
+      <button class="btn btn-ghost" id="btnCloseConfig" style="padding:4px 9px;">✕</button>
+    </div>
+
+    <p>
+      Para sincronizar automaticamente os dados das abas <strong>NAS, DJ, GBP, EUR, XAU e JPY</strong> entre seu desktop e notebook:
+    </p>
+
+    <ol style="padding-left:18px; color:var(--text-secondary); font-size:12px; display:flex; flex-direction:column; gap:6px;">
+      <li>Abra sua planilha <strong>Comparativo de Backtests - Trading</strong> no Google Sheets.</li>
+      <li>Vá no menu <strong>Extensões → Apps Script</strong>, apague qualquer código existente e cole o script abaixo.</li>
+      <li>Clique em <strong>Implantar → Nova implantação</strong>, escolha o tipo <strong>App da Web</strong>, defina <em>"Quem pode acessar"</em> como <strong>Qualquer pessoa</strong> e clique em <strong>Implantar</strong>.</li>
+      <li>Copie a <strong>URL do App da Web</strong> gerada e cole no campo abaixo.</li>
+    </ol>
+
+    <div style="position:relative;">
+      <button class="btn" id="btnCopyScript" style="position:absolute; top:8px; right:8px; padding:4px 10px; font-size:11px;">Copiar Script</button>
+      <pre class="code-box" id="appsScriptCode">function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ativos = ['NAS', 'DJ', 'GBP', 'EUR', 'XAU', 'JPY'];
+  const registros = [];
+
+  ativos.forEach(ativo => {
+    const sheet = ss.getSheetByName(ativo);
+    if (!sheet) return;
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return;
+
+    // Colunas A:K -> Dia, Mês, Data, Horário, E1, E2, E3, Liq., OF, S. BIAS, D. BIAS
+    const values = sheet.getRange(2, 1, lastRow - 1, 11).getValues();
+    values.forEach(row => {
+      const dataRaw = row[2];
+      const e1 = row[4];
+      const e2 = row[5];
+      const e3 = row[6];
+      // Ignora linhas totalmente vazias
+      if (!dataRaw && e1 === '' && e2 === '' && e3 === '') return;
+
+      let dataISO = '';
+      if (dataRaw instanceof Date && !isNaN(dataRaw)) {
+        const y = dataRaw.getFullYear();
+        const m = String(dataRaw.getMonth() + 1).padStart(2, '0');
+        const d = String(dataRaw.getDate()).padStart(2, '0');
+        dataISO = `${y}-${m}-${d}`;
+      } else if (typeof dataRaw === 'string' && dataRaw.includes('/')) {
+        const parts = dataRaw.split('/');
+        if (parts.length === 3) dataISO = `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
+      }
+
+      registros.push({
+        ativo: ativo,
+        dia: String(row[0] || '').trim().toLowerCase(),
+        mes: String(row[1] || '').trim().toLowerCase(),
+        data: dataISO,
+        horario: String(row[3] || '').trim(),
+        e1: e1 === '' || e1 === null ? null : Number(e1),
+        e2: e2 === '' || e2 === null ? null : Number(e2),
+        e3: e3 === '' || e3 === null ? null : Number(e3),
+        liq: String(row[7] || '').trim(),
+        of: String(row[8] || '').trim(),
+        sbias: String(row[9] || '').trim(),
+        dbias: String(row[10] || '').trim()
+      });
+    });
+  });
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ok', updatedAt: new Date().toISOString(), data: registros }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+    </div>
+
+    <div class="input-group">
+      <label for="sheetUrlInput">URL do App da Web (Google Apps Script):</label>
+      <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/..." />
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="btnCancelConfig">Cancelar</button>
+      <button class="btn btn-primary" id="btnSaveConfig">Salvar e Sincronizar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Domain Constants
+  const ATIVOS = ['NAS', 'DJ', 'GBP', 'EUR', 'XAU', 'JPY'];
+  const HORARIOS = ['8h', '9h', '10h', '11h', '12h'];
+  const LIQS = ['POI 1h', 'POI 15m', 'POI 5m', 'OF', 'FZN', 'AS', 'LND'];
+  const BIAS_OPTS = ['Pró', 'Contra'];
+  const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+  const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+  const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbweemsgEb0CShw7irYiuwxm7OVZsgZiaeS6Kc8wJ8cb3plWiLIW8V6v6teOkvabHsdBfw/exec';
+  const STORAGE_URL_KEY = 'bt_sheets_webapp_url_v1';
+  const STORAGE_CACHE_KEY = 'bt_sheets_cached_data_v1';
+
+  // Application State
+  let allTrades = [];
+  let isDemoMode = true;
+  let currentMatrixDim = 'ativo';
+
+  const filters = {
+    ativo: new Set(),
+    horario: new Set(),
+    liq: new Set(),
+    of: new Set(),
+    sbias: new Set(),
+    dbias: new Set(),
+    dia: new Set(),
+    mes: new Set(),
+    dateStart: '',
+    dateEnd: ''
+  };
+
+  // Chart Instances
+  const charts = {};
+
+  // Generate Realistic Demo Data for Testing
+  function generateDemoData() {
+    const demo = [];
+    let seed = 42;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+
+    const start = new Date(2026, 0, 5);
+    for (let i = 0; i < 165; i++) {
+      const d = new Date(start.getTime() + Math.floor(i * 1.9) * 86400000);
+      const dayIdx = d.getDay() === 0 ? 6 : d.getDay() - 1;
+      if (dayIdx >= 5) continue; // Mon-Fri
+
+      const ativo = ATIVOS[Math.floor(rand() * ATIVOS.length)];
+      const horario = HORARIOS[Math.floor(rand() * HORARIOS.length)];
+      const liq = LIQS[Math.floor(rand() * LIQS.length)];
+      const of = rand() > 0.38 ? 'Pró' : 'Contra';
+      const sbias = rand() > 0.42 ? 'Pró' : 'Contra';
+      const dbias = rand() > 0.45 ? 'Pró' : 'Contra';
+
+      const confluenceBoost = (of === 'Pró' ? 0.14 : -0.1) + (dbias === 'Pró' ? 0.1 : -0.06) + (horario === '10h' || horario === '9h' ? 0.08 : 0);
+
+      const simModel = (baseWr, rrWin) => {
+        if (rand() < 0.07) return null; // some setups didn't trigger this model
+        const r = rand();
+        if (r < 0.08) return 0; // breakeven
+        return r < (baseWr + confluenceBoost) ? rrWin : -1;
+      };
+
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const dayStr = String(d.getDate()).padStart(2, '0');
+
+      demo.push({
+        ativo,
+        dia: DIAS[dayIdx],
+        mes: MESES[d.getMonth()],
+        data: `${y}-${m}-${dayStr}`,
+        horario,
+        e1: simModel(0.46, 1.5),
+        e2: simModel(0.42, 2.0),
+        e3: simModel(0.36, 2.5),
+        liq,
+        of,
+        sbias,
+        dbias
+      });
+    }
+    return demo;
+  }
+
+  // Build Filter Chips UI
+  function renderFilterChips(containerId, options, filterKey, colorCoding = false) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = '';
+    options.forEach(opt => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      if (colorCoding) {
+        if (opt === 'Pró') chip.classList.add('pro');
+        if (opt === 'Contra') chip.classList.add('contra');
+      }
+      if (filters[filterKey].has(opt)) chip.classList.add('active');
+      chip.textContent = opt;
+      chip.addEventListener('click', () => {
+        if (filters[filterKey].has(opt)) {
+          filters[filterKey].delete(opt);
+          chip.classList.remove('active');
+        } else {
+          filters[filterKey].add(opt);
+          chip.classList.add('active');
+        }
+        updateDashboard();
+      });
+      el.appendChild(chip);
+    });
+  }
+
+  function initFiltersUI() {
+    renderFilterChips('filterAtivo', ATIVOS, 'ativo');
+    renderFilterChips('filterHorario', HORARIOS, 'horario');
+    renderFilterChips('filterLiq', LIQS, 'liq');
+    renderFilterChips('filterOF', BIAS_OPTS, 'of', true);
+    renderFilterChips('filterSBIAS', BIAS_OPTS, 'sbias', true);
+    renderFilterChips('filterDBIAS', BIAS_OPTS, 'dbias', true);
+    renderFilterChips('filterDia', DIAS, 'dia');
+    renderFilterChips('filterMes', MESES, 'mes');
+
+    document.getElementById('dateStart').addEventListener('change', (e) => {
+      filters.dateStart = e.target.value;
+      updateDashboard();
+    });
+    document.getElementById('dateEnd').addEventListener('change', (e) => {
+      filters.dateEnd = e.target.value;
+      updateDashboard();
+    });
+
+    document.getElementById('btnClearFilters').addEventListener('click', () => {
+      Object.keys(filters).forEach(k => {
+        if (filters[k] instanceof Set) filters[k].clear();
+        else filters[k] = '';
+      });
+      document.getElementById('dateStart').value = '';
+      document.getElementById('dateEnd').value = '';
+      initFiltersUI();
+      updateDashboard();
+    });
+  }
+
+  // Filter Trades
+  function getFilteredTrades() {
+    return allTrades.filter(t => {
+      if (filters.ativo.size > 0 && !filters.ativo.has(t.ativo)) return false;
+      if (filters.horario.size > 0 && !filters.horario.has(t.horario)) return false;
+      if (filters.liq.size > 0 && !filters.liq.has(t.liq)) return false;
+      if (filters.of.size > 0 && !filters.of.has(t.of)) return false;
+      if (filters.sbias.size > 0 && !filters.sbias.has(t.sbias)) return false;
+      if (filters.dbias.size > 0 && !filters.dbias.has(t.dbias)) return false;
+      if (filters.dia.size > 0 && !filters.dia.has(t.dia)) return false;
+      if (filters.mes.size > 0 && !filters.mes.has(t.mes)) return false;
+      if (filters.dateStart && t.data && t.data < filters.dateStart) return false;
+      if (filters.dateEnd && t.data && t.data > filters.dateEnd) return false;
+      return true;
+    });
+  }
+
+  // Compute Stats for a given subset of trades
+  function calcModelStats(trades, key) {
+    let rr = 0;
+    let wins = 0;
+    let losses = 0;
+    let be = 0;
+    let validCount = 0;
+
+    for (const t of trades) {
+      const val = t[key];
+      if (val === null || val === undefined || Number.isNaN(val)) continue;
+      validCount++;
+      rr += val;
+      if (val > 0) wins++;
+      else if (val < 0) losses++;
+      else be++;
+    }
+
+    const wr = validCount > 0 ? (wins / validCount) * 100 : 0;
+    const avg = validCount > 0 ? rr / validCount : 0;
+    return { rr, wins, losses, be, validCount, wr, avg };
+  }
+
+  function formatRR(val) {
+    const sign = val > 0 ? '+' : '';
+    return `${sign}${val.toFixed(2)}R`;
+  }
+
+  function formatDateBR(iso) {
+    if (!iso || !iso.includes('-')) return iso || '-';
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  // Update KPI Cards
+  function updateKPIs(filtered) {
+    const s1 = calcModelStats(filtered, 'e1');
+    const s2 = calcModelStats(filtered, 'e2');
+    const s3 = calcModelStats(filtered, 'e3');
+
+    document.getElementById('kpiTotalTrades').textContent = filtered.length;
+    document.getElementById('kpiAssetScope').textContent =
+      filters.ativo.size === 0 ? '6 Ativos' : Array.from(filters.ativo).join(', ');
+
+    // Active filter badge
+    let activeGroups = 0;
+    ['ativo', 'horario', 'liq', 'of', 'sbias', 'dbias', 'dia', 'mes'].forEach(k => {
+      if (filters[k].size > 0) activeGroups++;
+    });
+    if (filters.dateStart || filters.dateEnd) activeGroups++;
+    document.getElementById('activeFilterCount').textContent =
+      activeGroups === 0 ? 'Todos os registros' : `${activeGroups} filtro(s) ativo(s)`;
+
+    // Best Model
+    const models = [
+      { name: 'E1', rr: s1.rr, count: s1.validCount },
+      { name: 'E2', rr: s2.rr, count: s2.validCount },
+      { name: 'E3', rr: s3.rr, count: s3.validCount }
+    ].filter(m => m.count > 0);
+    models.sort((a, b) => b.rr - a.rr);
+    document.getElementById('kpiBestModel').textContent =
+      models.length ? `${models[0].name} (${formatRR(models[0].rr)})` : '-';
+
+    // Best Asset (by max single-model RR)
+    let bestAsset = '-';
+    let bestAssetRR = -Infinity;
+    ATIVOS.forEach(a => {
+      const sub = filtered.filter(t => t.ativo === a);
+      if (!sub.length) return;
+      const maxM = Math.max(calcModelStats(sub, 'e1').rr, calcModelStats(sub, 'e2').rr, calcModelStats(sub, 'e3').rr);
+      if (maxM > bestAssetRR) { bestAssetRR = maxM; bestAsset = `${a} (${formatRR(maxM)})`; }
+    });
+    document.getElementById('kpiBestAsset').textContent = bestAsset;
+
+    // Best Hour
+    let bestHour = '-';
+    let bestHourRR = -Infinity;
+    HORARIOS.forEach(h => {
+      const sub = filtered.filter(t => t.horario === h);
+      if (!sub.length) return;
+      const maxM = Math.max(calcModelStats(sub, 'e1').rr, calcModelStats(sub, 'e2').rr, calcModelStats(sub, 'e3').rr);
+      if (maxM > bestHourRR) { bestHourRR = maxM; bestHour = `${h} (${formatRR(maxM)})`; }
+    });
+    document.getElementById('kpiBestHour').textContent = bestHour;
+
+    // Render each model card
+    const applyCard = (prefix, st) => {
+      const elRR = document.getElementById(`kpi${prefix}RR`);
+      elRR.textContent = formatRR(st.rr);
+      elRR.className = `kpi-main-val mono ${st.rr > 0 ? 'val-pos' : st.rr < 0 ? 'val-neg' : ''}`;
+      document.getElementById(`kpi${prefix}WR`).textContent = `${st.wr.toFixed(1)}%`;
+      document.getElementById(`kpi${prefix}Avg`).textContent = formatRR(st.avg);
+      document.getElementById(`kpi${prefix}WLB`).textContent = `${st.wins}/${st.losses}/${st.be}`;
+    };
+
+    applyCard('E1', s1);
+    applyCard('E2', s2);
+    applyCard('E3', s3);
+  }
+
+  // Group stats by dimension
+  function groupByDimension(filtered, prop, orderedLabels) {
+    return orderedLabels.map(label => {
+      const sub = filtered.filter(t => t[prop] === label);
+      return {
+        label,
+        count: sub.length,
+        e1: calcModelStats(sub, 'e1'),
+        e2: calcModelStats(sub, 'e2'),
+        e3: calcModelStats(sub, 'e3')
+      };
+    });
+  }
+
+  // Chart Helper
+  function upsertChart(id, type, labels, datasets, extraOptions = {}) {
+    const ctx = document.getElementById(id).getContext('2d');
+    if (charts[id]) {
+      charts[id].data.labels = labels;
+      charts[id].data.datasets = datasets;
+      charts[id].update();
+      return;
+    }
+    charts[id] = new Chart(ctx, {
+      type,
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { color: '#cbd5e1', font: { family: 'Inter', size: 11 }, boxWidth: 12, padding: 12 }
+          },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            titleColor: '#f8fafc',
+            bodyColor: '#cbd5e1',
+            borderColor: '#334155',
+            borderWidth: 1,
+            padding: 10,
+            callbacks: {
+              label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y >= 0 ? '+' : ''}${ctx.parsed.y.toFixed(2)}R`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(51, 65, 85, 0.35)' },
+            ticks: { color: '#94a3b8', font: { family: 'Inter', size: 11 } }
+          },
+          y: {
+            grid: { color: 'rgba(51, 65, 85, 0.35)' },
+            ticks: {
+              color: '#94a3b8',
+              font: { family: 'JetBrains Mono', size: 10.5 },
+              callback: (v) => `${v}R`
+            }
+          }
+        },
+        ...extraOptions
+      }
+    });
+  }
+
+  function makeBarDatasets(grouped) {
+    return [
+      {
+        label: 'E1 (RR)',
+        data: grouped.map(g => Number(g.e1.rr.toFixed(2))),
+        backgroundColor: 'rgba(59, 130, 246, 0.85)',
+        borderRadius: 4
+      },
+      {
+        label: 'E2 (RR)',
+        data: grouped.map(g => Number(g.e2.rr.toFixed(2))),
+        backgroundColor: 'rgba(16, 185, 129, 0.85)',
+        borderRadius: 4
+      },
+      {
+        label: 'E3 (RR)',
+        data: grouped.map(g => Number(g.e3.rr.toFixed(2))),
+        backgroundColor: 'rgba(245, 158, 11, 0.85)',
+        borderRadius: 4
+      }
+    ];
+  }
+
+  function updateCharts(filtered) {
+    // 1. Equity Curve (chronological)
+    const sorted = [...filtered].sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+    let cum1 = 0, cum2 = 0, cum3 = 0;
+    const eqLabels = ['Início'];
+    const eq1 = [0], eq2 = [0], eq3 = [0];
+
+    sorted.forEach((t, idx) => {
+      if (t.e1 !== null && !Number.isNaN(t.e1)) cum1 += t.e1;
+      if (t.e2 !== null && !Number.isNaN(t.e2)) cum2 += t.e2;
+      if (t.e3 !== null && !Number.isNaN(t.e3)) cum3 += t.e3;
+      eqLabels.push(`#${idx + 1} ${t.ativo}`);
+      eq1.push(Number(cum1.toFixed(2)));
+      eq2.push(Number(cum2.toFixed(2)));
+      eq3.push(Number(cum3.toFixed(2)));
+    });
+
+    upsertChart('chartEquity', 'line', eqLabels, [
+      {
+        label: 'E1 Acumulado',
+        data: eq1,
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        borderWidth: 2,
+        pointRadius: sorted.length > 60 ? 0 : 2.5,
+        tension: 0.2
+      },
+      {
+        label: 'E2 Acumulado',
+        data: eq2,
+        borderColor: '#10b981',
+        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+        borderWidth: 2,
+        pointRadius: sorted.length > 60 ? 0 : 2.5,
+        tension: 0.2
+      },
+      {
+        label: 'E3 Acumulado',
+        data: eq3,
+        borderColor: '#f59e0b',
+        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+        borderWidth: 2,
+        pointRadius: sorted.length > 60 ? 0 : 2.5,
+        tension: 0.2
+      }
+    ]);
+
+    // 2. Grouped Bar Charts
+    const byAsset = groupByDimension(filtered, 'ativo', ATIVOS);
+    upsertChart('chartAssets', 'bar', ATIVOS, makeBarDatasets(byAsset));
+
+    const byHorario = groupByDimension(filtered, 'horario', HORARIOS);
+    upsertChart('chartHorario', 'bar', HORARIOS, makeBarDatasets(byHorario));
+
+    const byLiq = groupByDimension(filtered, 'liq', LIQS);
+    upsertChart('chartLiq', 'bar', LIQS, makeBarDatasets(byLiq));
+
+    const byOF = groupByDimension(filtered, 'of', BIAS_OPTS);
+    upsertChart('chartOF', 'bar', BIAS_OPTS, makeBarDatasets(byOF));
+
+    const bySBIAS = groupByDimension(filtered, 'sbias', BIAS_OPTS);
+    upsertChart('chartSBIAS', 'bar', BIAS_OPTS, makeBarDatasets(bySBIAS));
+
+    const byDBIAS = groupByDimension(filtered, 'dbias', BIAS_OPTS);
+    upsertChart('chartDBIAS', 'bar', BIAS_OPTS, makeBarDatasets(byDBIAS));
+
+    const byDia = groupByDimension(filtered, 'dia', DIAS);
+    upsertChart('chartDia', 'bar', DIAS, makeBarDatasets(byDia));
+
+    const byMes = groupByDimension(filtered, 'mes', MESES);
+    upsertChart('chartMes', 'bar', MESES, makeBarDatasets(byMes));
+  }
+
+  // Render Analytical Matrix Table
+  function renderMatrixTable(filtered) {
+    const dimConfig = {
+      ativo: { title: 'Ativo', prop: 'ativo', labels: ATIVOS },
+      horario: { title: 'Horário', prop: 'horario', labels: HORARIOS },
+      liq: { title: 'Liquidez', prop: 'liq', labels: LIQS },
+      of: { title: 'Order Flow (OF)', prop: 'of', labels: BIAS_OPTS },
+      sbias: { title: 'S. BIAS', prop: 'sbias', labels: BIAS_OPTS },
+      dbias: { title: 'D. BIAS', prop: 'dbias', labels: BIAS_OPTS },
+      dia: { title: 'Dia da Semana', prop: 'dia', labels: DIAS },
+      mes: { title: 'Mês', prop: 'mes', labels: MESES }
+    };
+
+    const cfg = dimConfig[currentMatrixDim];
+    document.getElementById('matrixDimHeader').textContent = cfg.title;
+    const rows = groupByDimension(filtered, cfg.prop, cfg.labels);
+    const tbody = document.getElementById('matrixBody');
+    tbody.innerHTML = '';
+
+    const rrClass = (v) => v > 0 ? 'val-pos' : v < 0 ? 'val-neg' : 'val-neu';
+
+    rows.forEach(r => {
+      const candidates = [
+        { name: 'E1', rr: r.e1.rr, c: r.e1.validCount },
+        { name: 'E2', rr: r.e2.rr, c: r.e2.validCount },
+        { name: 'E3', rr: r.e3.rr, c: r.e3.validCount }
+      ].filter(x => x.c > 0);
+      candidates.sort((a, b) => b.rr - a.rr);
+      const bestStr = candidates.length ? `${candidates[0].name} (${formatRR(candidates[0].rr)})` : '-';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${r.label}</td>
+        <td class="mono">${r.count}</td>
+        <td class="mono ${rrClass(r.e1.rr)}">${formatRR(r.e1.rr)}</td>
+        <td class="mono">${r.e1.wr.toFixed(1)}%</td>
+        <td class="mono ${rrClass(r.e1.avg)}">${formatRR(r.e1.avg)}</td>
+        <td class="mono ${rrClass(r.e2.rr)}">${formatRR(r.e2.rr)}</td>
+        <td class="mono">${r.e2.wr.toFixed(1)}%</td>
+        <td class="mono ${rrClass(r.e2.avg)}">${formatRR(r.e2.avg)}</td>
+        <td class="mono ${rrClass(r.e3.rr)}">${formatRR(r.e3.rr)}</td>
+        <td class="mono">${r.e3.wr.toFixed(1)}%</td>
+        <td class="mono ${rrClass(r.e3.avg)}">${formatRR(r.e3.avg)}</td>
+        <td><strong>${bestStr}</strong></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Render Trade Log Table
+  function renderTradeLog(filtered) {
+    const tbody = document.getElementById('logBody');
+    tbody.innerHTML = '';
+    const sortedDesc = [...filtered].sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    const slice = sortedDesc.slice(0, 200);
+
+    document.getElementById('logSubtitle').textContent =
+      `Exibindo ${slice.length} de ${filtered.length} operação(ões) filtrada(s)`;
+
+    const fmtCellRR = (val) => {
+      if (val === null || val === undefined || Number.isNaN(val)) return '<span class="val-neu">-</span>';
+      const cls = val > 0 ? 'val-pos' : val < 0 ? 'val-neg' : 'val-neu';
+      return `<span class="${cls}">${formatRR(val)}</span>`;
+    };
+
+    const fmtBias = (val) => {
+      if (val === 'Pró') return '<span class="pill-pos">Pró</span>';
+      if (val === 'Contra') return '<span class="pill-neg">Contra</span>';
+      return `<span class="val-neu">${val || '-'}</span>`;
+    };
+
+    slice.forEach(t => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${t.ativo}</td>
+        <td class="mono">${formatDateBR(t.data)}</td>
+        <td>${t.dia || '-'}</td>
+        <td>${t.mes || '-'}</td>
+        <td class="mono">${t.horario || '-'}</td>
+        <td class="mono">${fmtCellRR(t.e1)}</td>
+        <td class="mono">${fmtCellRR(t.e2)}</td>
+        <td class="mono">${fmtCellRR(t.e3)}</td>
+        <td>${t.liq || '-'}</td>
+        <td>${fmtBias(t.of)}</td>
+        <td>${fmtBias(t.sbias)}</td>
+        <td>${fmtBias(t.dbias)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updateDashboard() {
+    const filtered = getFilteredTrades();
+    updateKPIs(filtered);
+    updateCharts(filtered);
+    renderMatrixTable(filtered);
+    renderTradeLog(filtered);
+  }
+
+  // Google Sheets Sync
+  async function syncFromGoogleSheets(url) {
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    statusText.textContent = 'Sincronizando com Google Sheets...';
+
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const json = await resp.json();
+      if (json.status !== 'ok' || !Array.isArray(json.data)) {
+        throw new Error('Formato de resposta inválido do Apps Script.');
+      }
+
+      allTrades = json.data;
+      isDemoMode = false;
+      localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(allTrades));
+
+      const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      statusDot.classList.add('connected');
+      statusText.textContent = `Conectado ao Sheets (${allTrades.length} registros · ${nowStr})`;
+      updateDashboard();
+    } catch (err) {
+      alert('Não foi possível sincronizar com a URL informada. Verifique se o Apps Script foi implantado como "App da Web" com acesso para "Qualquer pessoa".\n\nDetalhe: ' + err.message);
+      statusDot.classList.remove('connected');
+      statusText.textContent = 'Erro na sincronização (verifique a URL)';
+    }
+  }
+
+  // Event Listeners & Boot
+  document.addEventListener('DOMContentLoaded', () => {
+    initFiltersUI();
+
+    // Matrix tabs
+    document.querySelectorAll('#matrixTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#matrixTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMatrixDim = btn.dataset.dim;
+        renderMatrixTable(getFilteredTrades());
+      });
+    });
+
+    // Modal handlers
+    const modal = document.getElementById('configModal');
+    const urlInput = document.getElementById('sheetUrlInput');
+
+    document.getElementById('btnOpenConfig').addEventListener('click', () => {
+      urlInput.value = localStorage.getItem(STORAGE_URL_KEY) || '';
+      modal.classList.add('open');
+    });
+
+    const closeModal = () => modal.classList.remove('open');
+    document.getElementById('btnCloseConfig').addEventListener('click', closeModal);
+    document.getElementById('btnCancelConfig').addEventListener('click', closeModal);
+
+    document.getElementById('btnCopyScript').addEventListener('click', () => {
+      const code = document.getElementById('appsScriptCode').textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const btn = document.getElementById('btnCopyScript');
+        btn.textContent = 'Copiado!';
+        setTimeout(() => btn.textContent = 'Copiar Script', 2000);
+      });
+    });
+
+    document.getElementById('btnSaveConfig').addEventListener('click', () => {
+      const url = urlInput.value.trim();
+      if (!url) {
+        alert('Cole a URL do App da Web gerada no Google Apps Script.');
+        return;
+      }
+      localStorage.setItem(STORAGE_URL_KEY, url);
+      closeModal();
+      syncFromGoogleSheets(url);
+    });
+
+    document.getElementById('btnSync').addEventListener('click', () => {
+      const url = localStorage.getItem(STORAGE_URL_KEY);
+      if (!url) {
+        modal.classList.add('open');
+        return;
+      }
+      syncFromGoogleSheets(url);
+    });
+
+    document.getElementById('btnToggleDemo').addEventListener('click', () => {
+      allTrades = generateDemoData();
+      isDemoMode = true;
+      document.getElementById('statusDot').classList.remove('connected');
+      document.getElementById('statusText').textContent = 'Modo Demonstração (Dados de Exemplo)';
+      updateDashboard();
+    });
+
+    // Initial Load: use saved URL or embedded DEFAULT_WEBAPP_URL
+    const savedUrl = localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_WEBAPP_URL;
+    if (!localStorage.getItem(STORAGE_URL_KEY) && DEFAULT_WEBAPP_URL) {
+      localStorage.setItem(STORAGE_URL_KEY, DEFAULT_WEBAPP_URL);
+    }
+    const cached = localStorage.getItem(STORAGE_CACHE_KEY);
+    if (savedUrl) {
+      if (cached) {
+        try {
+          allTrades = JSON.parse(cached);
+          isDemoMode = false;
+        } catch (e) {}
+      }
+      updateDashboard();
+      syncFromGoogleSheets(savedUrl);
+    } else {
+      allTrades = generateDemoData();
+      updateDashboard();
+    }
+  });
+</script>
+</body>
+</html>
