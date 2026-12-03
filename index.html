@@ -825,7 +825,7 @@
       <div class="card-header">
         <div>
           <div class="card-title">Desempenho por Motivo de Liquidez (RR)</div>
-          <div class="card-subtitle">POI 1h · POI 15m · POI 5m · OF · FZN · AS · LND</div>
+          <div class="card-subtitle">Detecção automática de todos os motivos registrados na planilha</div>
         </div>
       </div>
       <div class="chart-box">
@@ -1067,7 +1067,17 @@
   // Domain Constants
   const ATIVOS = ['NAS', 'DJ', 'GBP', 'EUR', 'XAU', 'JPY'];
   const HORARIOS = ['8h', '9h', '10h', '11h', '12h'];
-  const LIQS = ['POI 1h', 'POI 15m', 'POI 5m', 'OF', 'FZN', 'AS', 'LND'];
+  const BASE_LIQS = ['POI 1h', 'POI 15m', 'POI 5m', 'OF', 'FZN', 'AS', 'LND', 'DB', 'SB'];
+
+  function getAvailableLiqs() {
+    const set = new Set(BASE_LIQS);
+    allTrades.forEach(t => {
+      if (t.liq && String(t.liq).trim()) {
+        set.add(String(t.liq).trim());
+      }
+    });
+    return Array.from(set);
+  }
   const BIAS_OPTS = ['Pró', 'Contra'];
   const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -1114,7 +1124,7 @@
 
       const ativo = ATIVOS[Math.floor(rand() * ATIVOS.length)];
       const horario = HORARIOS[Math.floor(rand() * HORARIOS.length)];
-      const liq = LIQS[Math.floor(rand() * LIQS.length)];
+      const liq = BASE_LIQS[Math.floor(rand() * BASE_LIQS.length)];
       const of = rand() > 0.38 ? 'Pró' : 'Contra';
       const sbias = rand() > 0.42 ? 'Pró' : 'Contra';
       const dbias = rand() > 0.45 ? 'Pró' : 'Contra';
@@ -1181,7 +1191,7 @@
   function initFiltersUI() {
     renderFilterChips('filterAtivo', ATIVOS, 'ativo');
     renderFilterChips('filterHorario', HORARIOS, 'horario');
-    renderFilterChips('filterLiq', LIQS, 'liq');
+    renderFilterChips('filterLiq', getAvailableLiqs(), 'liq');
     renderFilterChips('filterOF', BIAS_OPTS, 'of', true);
     renderFilterChips('filterSBIAS', BIAS_OPTS, 'sbias', true);
     renderFilterChips('filterDBIAS', BIAS_OPTS, 'dbias', true);
@@ -1469,8 +1479,9 @@
     const byHorario = groupByDimension(filtered, 'horario', HORARIOS);
     upsertChart('chartHorario', 'bar', HORARIOS, makeBarDatasets(byHorario));
 
-    const byLiq = groupByDimension(filtered, 'liq', LIQS);
-    upsertChart('chartLiq', 'bar', LIQS, makeBarDatasets(byLiq));
+    const dynamicLiqs = getAvailableLiqs();
+    const byLiq = groupByDimension(filtered, 'liq', dynamicLiqs);
+    upsertChart('chartLiq', 'bar', dynamicLiqs, makeBarDatasets(byLiq));
 
     const byOF = groupByDimension(filtered, 'of', BIAS_OPTS);
     upsertChart('chartOF', 'bar', BIAS_OPTS, makeBarDatasets(byOF));
@@ -1493,7 +1504,7 @@
     const dimConfig = {
       ativo: { title: 'Ativo', prop: 'ativo', labels: ATIVOS },
       horario: { title: 'Horário', prop: 'horario', labels: HORARIOS },
-      liq: { title: 'Liquidez', prop: 'liq', labels: LIQS },
+      liq: { title: 'Liquidez', prop: 'liq', labels: getAvailableLiqs() },
       of: { title: 'Order Flow (OF)', prop: 'of', labels: BIAS_OPTS },
       sbias: { title: 'S. BIAS', prop: 'sbias', labels: BIAS_OPTS },
       dbias: { title: 'D. BIAS', prop: 'dbias', labels: BIAS_OPTS },
@@ -1620,6 +1631,7 @@
       const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
       statusDot.classList.add('connected');
       statusText.textContent = `Conectado ao Sheets (${allTrades.length} registros · ${nowStr})`;
+      renderFilterChips('filterLiq', getAvailableLiqs(), 'liq');
       updateDemoToggleButton();
       updateDashboard();
     } catch (err) {
@@ -1727,11 +1739,13 @@
           isDemoMode = false;
         } catch (e) {}
       }
+      renderFilterChips('filterLiq', getAvailableLiqs(), 'liq');
       updateDemoToggleButton();
       updateDashboard();
       syncFromGoogleSheets(savedUrl);
     } else {
       allTrades = generateDemoData();
+      renderFilterChips('filterLiq', getAvailableLiqs(), 'liq');
       updateDemoToggleButton();
       updateDashboard();
     }
