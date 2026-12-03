@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Backtest Analytics Pro — Comparativo E1 · E2 · E3</title>
+  <title>Backtest Analytics Pro — Comparativo E1 · E3 · E5</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -644,7 +644,7 @@
       <div class="brand-icon">RR</div>
       <div>
         <h1>Backtest Analytics Pro</h1>
-        <p>Comparativo de Ativos & Modelos de Entrada (E1 · E2 · E3)</p>
+        <p>Comparativo de Ativos & Modelos de Entrada (E1 · E3 · E5)</p>
       </div>
     </div>
 
@@ -755,8 +755,8 @@
 
     <div class="kpi-card e2">
       <div class="kpi-header">
-        <span class="kpi-title">Modelo E2</span>
-        <span class="badge-model badge-e2">E2</span>
+        <span class="kpi-title">Modelo E3</span>
+        <span class="badge-model badge-e2">E3</span>
       </div>
       <div class="kpi-main-val mono" id="kpiE2RR">0.00R</div>
       <div class="kpi-sub-grid">
@@ -768,8 +768,8 @@
 
     <div class="kpi-card e3">
       <div class="kpi-header">
-        <span class="kpi-title">Modelo E3</span>
-        <span class="badge-model badge-e3">E3</span>
+        <span class="kpi-title">Modelo E5</span>
+        <span class="badge-model badge-e3">E5</span>
       </div>
       <div class="kpi-main-val mono" id="kpiE3RR">0.00R</div>
       <div class="kpi-sub-grid">
@@ -785,7 +785,7 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title">Curva de Evolução Acumulada (RR) — E1 vs E2 vs E3</div>
+          <div class="card-title">Curva de Evolução Acumulada (RR) — E1 vs E3 vs E5</div>
           <div class="card-subtitle">Crescimento sequencial operação a operação dentro dos filtros selecionados</div>
         </div>
       </div>
@@ -891,7 +891,7 @@
       <div class="card-header">
         <div>
           <div class="card-title">Desempenho por Mês (RR)</div>
-          <div class="card-subtitle">Sazonalidade mensal de E1, E2 e E3</div>
+          <div class="card-subtitle">Sazonalidade mensal de E1, E3 e E5</div>
         </div>
       </div>
       <div class="chart-box short">
@@ -928,12 +928,12 @@
             <th>RR E1</th>
             <th>WR E1</th>
             <th>Média E1</th>
-            <th>RR E2</th>
-            <th>WR E2</th>
-            <th>Média E2</th>
             <th>RR E3</th>
             <th>WR E3</th>
             <th>Média E3</th>
+            <th>RR E5</th>
+            <th>WR E5</th>
+            <th>Média E5</th>
             <th>Melhor Modelo</th>
           </tr>
         </thead>
@@ -961,8 +961,8 @@
             <th>Mês</th>
             <th>Horário</th>
             <th>E1 (RR)</th>
-            <th>E2 (RR)</th>
             <th>E3 (RR)</th>
+            <th>E5 (RR)</th>
             <th>Liq.</th>
             <th>OF</th>
             <th>S. BIAS</th>
@@ -1282,8 +1282,8 @@
     // Best Model
     const models = [
       { name: 'E1', rr: s1.rr, count: s1.validCount },
-      { name: 'E2', rr: s2.rr, count: s2.validCount },
-      { name: 'E3', rr: s3.rr, count: s3.validCount }
+      { name: 'E3', rr: s2.rr, count: s2.validCount },
+      { name: 'E5', rr: s3.rr, count: s3.validCount }
     ].filter(m => m.count > 0);
     models.sort((a, b) => b.rr - a.rr);
     document.getElementById('kpiBestModel').textContent =
@@ -1401,13 +1401,13 @@
         borderRadius: 4
       },
       {
-        label: 'E2 (RR)',
+        label: 'E3 (RR)',
         data: grouped.map(g => Number(g.e2.rr.toFixed(2))),
         backgroundColor: 'rgba(16, 185, 129, 0.85)',
         borderRadius: 4
       },
       {
-        label: 'E3 (RR)',
+        label: 'E5 (RR)',
         data: grouped.map(g => Number(g.e3.rr.toFixed(2))),
         backgroundColor: 'rgba(245, 158, 11, 0.85)',
         borderRadius: 4
@@ -1443,7 +1443,7 @@
         tension: 0.2
       },
       {
-        label: 'E2 Acumulado',
+        label: 'E3 Acumulado',
         data: eq2,
         borderColor: '#10b981',
         backgroundColor: 'rgba(16, 185, 129, 0.1)',
@@ -1452,7 +1452,7 @@
         tension: 0.2
       },
       {
-        label: 'E3 Acumulado',
+        label: 'E5 Acumulado',
         data: eq3,
         borderColor: '#f59e0b',
         backgroundColor: 'rgba(245, 158, 11, 0.1)',
@@ -1512,8 +1512,8 @@
     rows.forEach(r => {
       const candidates = [
         { name: 'E1', rr: r.e1.rr, c: r.e1.validCount },
-        { name: 'E2', rr: r.e2.rr, c: r.e2.validCount },
-        { name: 'E3', rr: r.e3.rr, c: r.e3.validCount }
+        { name: 'E3', rr: r.e2.rr, c: r.e2.validCount },
+        { name: 'E5', rr: r.e3.rr, c: r.e3.validCount }
       ].filter(x => x.c > 0);
       candidates.sort((a, b) => b.rr - a.rr);
       const bestStr = candidates.length ? `${candidates[0].name} (${formatRR(candidates[0].rr)})` : '-';
@@ -1608,6 +1608,7 @@
       const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
       statusDot.classList.add('connected');
       statusText.textContent = `Conectado ao Sheets (${allTrades.length} registros · ${nowStr})`;
+      updateDemoToggleButton();
       updateDashboard();
     } catch (err) {
       alert('Não foi possível sincronizar com a URL informada. Verifique se o Apps Script foi implantado como "App da Web" com acesso para "Qualquer pessoa".\n\nDetalhe: ' + err.message);
@@ -1672,12 +1673,44 @@
       syncFromGoogleSheets(url);
     });
 
+    function updateDemoToggleButton() {
+      const btn = document.getElementById('btnToggleDemo');
+      if (isDemoMode) {
+        btn.textContent = 'Voltar aos Dados Reais';
+        btn.title = 'Sair do modo demonstração e carregar dados reais da planilha';
+      } else {
+        btn.textContent = 'Usar Dados Exemplo';
+        btn.title = 'Alternar entre dados de exemplo e dados reais';
+      }
+    }
+
     document.getElementById('btnToggleDemo').addEventListener('click', () => {
-      allTrades = generateDemoData();
-      isDemoMode = true;
-      document.getElementById('statusDot').classList.remove('connected');
-      document.getElementById('statusText').textContent = 'Modo Demonstração (Dados de Exemplo)';
-      updateDashboard();
+      if (!isDemoMode) {
+        allTrades = generateDemoData();
+        isDemoMode = true;
+        document.getElementById('statusDot').classList.remove('connected');
+        document.getElementById('statusText').textContent = 'Modo Demonstração (Dados de Exemplo)';
+        updateDemoToggleButton();
+        updateDashboard();
+      } else {
+        const url = localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_WEBAPP_URL;
+        const cached = localStorage.getItem(STORAGE_CACHE_KEY);
+        if (cached) {
+          try {
+            allTrades = JSON.parse(cached);
+            isDemoMode = false;
+            document.getElementById('statusDot').classList.add('connected');
+            document.getElementById('statusText').textContent = `Dados Reais (${allTrades.length} registros em cache)`;
+            updateDemoToggleButton();
+            updateDashboard();
+          } catch (e) {}
+        }
+        if (url) {
+          syncFromGoogleSheets(url);
+        } else {
+          modal.classList.add('open');
+        }
+      }
     });
 
     // Initial Load: use saved URL or embedded DEFAULT_WEBAPP_URL
@@ -1693,10 +1726,12 @@
           isDemoMode = false;
         } catch (e) {}
       }
+      updateDemoToggleButton();
       updateDashboard();
       syncFromGoogleSheets(savedUrl);
     } else {
       allTrades = generateDemoData();
+      updateDemoToggleButton();
       updateDashboard();
     }
   });
