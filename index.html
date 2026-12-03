@@ -1587,6 +1587,18 @@
     renderTradeLog(filtered);
   }
 
+  function updateDemoToggleButton() {
+    const btn = document.getElementById('btnToggleDemo');
+    if (!btn) return;
+    if (isDemoMode) {
+      btn.textContent = 'Voltar aos Dados Reais';
+      btn.title = 'Sair do modo demonstração e carregar dados reais da planilha';
+    } else {
+      btn.textContent = 'Usar Dados Exemplo';
+      btn.title = 'Alternar entre dados de exemplo e dados reais';
+    }
+  }
+
   // Google Sheets Sync
   async function syncFromGoogleSheets(url) {
     const statusDot = document.getElementById('statusDot');
@@ -1672,17 +1684,6 @@
       }
       syncFromGoogleSheets(url);
     });
-
-    function updateDemoToggleButton() {
-      const btn = document.getElementById('btnToggleDemo');
-      if (isDemoMode) {
-        btn.textContent = 'Voltar aos Dados Reais';
-        btn.title = 'Sair do modo demonstração e carregar dados reais da planilha';
-      } else {
-        btn.textContent = 'Usar Dados Exemplo';
-        btn.title = 'Alternar entre dados de exemplo e dados reais';
-      }
-    }
 
     document.getElementById('btnToggleDemo').addEventListener('click', () => {
       if (!isDemoMode) {
