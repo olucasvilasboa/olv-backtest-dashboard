@@ -680,6 +680,11 @@
       </div>
 
       <div class="filter-group">
+        <div class="filter-label"><span>Lado (Long / Short)</span></div>
+        <div class="chip-group" id="filterLado"></div>
+      </div>
+
+      <div class="filter-group">
         <div class="filter-label"><span>Horário</span></div>
         <div class="chip-group" id="filterHorario"></div>
       </div>
@@ -807,8 +812,8 @@
     </div>
   </section>
 
-  <!-- Horário & Liquidez -->
-  <section class="charts-row-equal">
+  <!-- Horário, Liquidez & Lado -->
+  <section class="charts-row-3">
     <div class="card">
       <div class="card-header">
         <div>
@@ -830,6 +835,18 @@
       </div>
       <div class="chart-box">
         <canvas id="chartLiq"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Lado da Operação: Long vs Short</div>
+          <div class="card-subtitle">Retorno acumulado em RR por direção</div>
+        </div>
+      </div>
+      <div class="chart-box">
+        <canvas id="chartLado"></canvas>
       </div>
     </div>
   </section>
@@ -909,6 +926,7 @@
       </div>
       <div class="tab-bar" id="matrixTabs">
         <button class="tab-btn active" data-dim="ativo">Por Ativo</button>
+        <button class="tab-btn" data-dim="lado">Por Lado</button>
         <button class="tab-btn" data-dim="horario">Por Horário</button>
         <button class="tab-btn" data-dim="liq">Por Liquidez</button>
         <button class="tab-btn" data-dim="of">Por OF</button>
@@ -956,6 +974,7 @@
         <thead>
           <tr>
             <th>Ativo</th>
+            <th>Lado</th>
             <th>Data</th>
             <th>Dia</th>
             <th>Mês</th>
@@ -1007,8 +1026,8 @@
     const lastRow = sheet.getLastRow();
     if (lastRow < 2) return;
 
-    // Colunas A:K -> Dia, Mês, Data, Horário, E1, E2, E3, Liq., OF, S. BIAS, D. BIAS
-    const values = sheet.getRange(2, 1, lastRow - 1, 11).getValues();
+    // Colunas A:L -> Dia, Mês, Data, Horário, E1, E3, E5, Liq., OF, S. BIAS, D. BIAS, Lado
+    const values = sheet.getRange(2, 1, lastRow - 1, 12).getValues();
     values.forEach(row => {
       const dataRaw = row[2];
       const e1 = row[4];
@@ -1040,7 +1059,8 @@
         liq: String(row[7] || '').trim(),
         of: String(row[8] || '').trim(),
         sbias: String(row[9] || '').trim(),
-        dbias: String(row[10] || '').trim()
+        dbias: String(row[10] || '').trim(),
+        lado: String(row[11] || '').trim()
       });
     });
   });
@@ -1078,6 +1098,7 @@
     });
     return Array.from(set);
   }
+  const LADO_OPTS = ['Long', 'Short'];
   const BIAS_OPTS = ['Pró', 'Contra'];
   const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -1093,6 +1114,7 @@
 
   const filters = {
     ativo: new Set(),
+    lado: new Set(),
     horario: new Set(),
     liq: new Set(),
     of: new Set(),
@@ -1125,6 +1147,7 @@
       const ativo = ATIVOS[Math.floor(rand() * ATIVOS.length)];
       const horario = HORARIOS[Math.floor(rand() * HORARIOS.length)];
       const liq = BASE_LIQS[Math.floor(rand() * BASE_LIQS.length)];
+      const lado = rand() > 0.48 ? 'Long' : 'Short';
       const of = rand() > 0.38 ? 'Pró' : 'Contra';
       const sbias = rand() > 0.42 ? 'Pró' : 'Contra';
       const dbias = rand() > 0.45 ? 'Pró' : 'Contra';
@@ -1151,6 +1174,7 @@
         e1: simModel(0.46, 1.5),
         e2: simModel(0.42, 2.0),
         e3: simModel(0.36, 2.5),
+        lado,
         liq,
         of,
         sbias,
@@ -1169,8 +1193,8 @@
       chip.type = 'button';
       chip.className = 'chip';
       if (colorCoding) {
-        if (opt === 'Pró') chip.classList.add('pro');
-        if (opt === 'Contra') chip.classList.add('contra');
+        if (opt === 'Pró' || opt === 'Long') chip.classList.add('pro');
+        if (opt === 'Contra' || opt === 'Short') chip.classList.add('contra');
       }
       if (filters[filterKey].has(opt)) chip.classList.add('active');
       chip.textContent = opt;
@@ -1190,6 +1214,7 @@
 
   function initFiltersUI() {
     renderFilterChips('filterAtivo', ATIVOS, 'ativo');
+    renderFilterChips('filterLado', LADO_OPTS, 'lado', true);
     renderFilterChips('filterHorario', HORARIOS, 'horario');
     renderFilterChips('filterLiq', getAvailableLiqs(), 'liq');
     renderFilterChips('filterOF', BIAS_OPTS, 'of', true);
@@ -1219,10 +1244,18 @@
     });
   }
 
+  function normalizeLado(val) {
+    const s = String(val || '').trim().toLowerCase();
+    if (s === 'long' || s === 'compra') return 'Long';
+    if (s === 'short' || s === 'venda') return 'Short';
+    return String(val || '').trim();
+  }
+
   // Filter Trades
   function getFilteredTrades() {
     return allTrades.filter(t => {
       if (filters.ativo.size > 0 && !filters.ativo.has(t.ativo)) return false;
+      if (filters.lado.size > 0 && !filters.lado.has(normalizeLado(t.lado))) return false;
       if (filters.horario.size > 0 && !filters.horario.has(t.horario)) return false;
       if (filters.liq.size > 0 && !filters.liq.has(t.liq)) return false;
       if (filters.of.size > 0 && !filters.of.has(t.of)) return false;
@@ -1282,7 +1315,7 @@
 
     // Active filter badge
     let activeGroups = 0;
-    ['ativo', 'horario', 'liq', 'of', 'sbias', 'dbias', 'dia', 'mes'].forEach(k => {
+    ['ativo', 'lado', 'horario', 'liq', 'of', 'sbias', 'dbias', 'dia', 'mes'].forEach(k => {
       if (filters[k].size > 0) activeGroups++;
     });
     if (filters.dateStart || filters.dateEnd) activeGroups++;
@@ -1339,7 +1372,7 @@
   // Group stats by dimension
   function groupByDimension(filtered, prop, orderedLabels) {
     return orderedLabels.map(label => {
-      const sub = filtered.filter(t => t[prop] === label);
+      const sub = filtered.filter(t => (prop === 'lado' ? normalizeLado(t.lado) : t[prop]) === label);
       return {
         label,
         count: sub.length,
@@ -1483,6 +1516,9 @@
     const byLiq = groupByDimension(filtered, 'liq', dynamicLiqs);
     upsertChart('chartLiq', 'bar', dynamicLiqs, makeBarDatasets(byLiq));
 
+    const byLado = groupByDimension(filtered, 'lado', LADO_OPTS);
+    upsertChart('chartLado', 'bar', LADO_OPTS, makeBarDatasets(byLado));
+
     const byOF = groupByDimension(filtered, 'of', BIAS_OPTS);
     upsertChart('chartOF', 'bar', BIAS_OPTS, makeBarDatasets(byOF));
 
@@ -1503,6 +1539,7 @@
   function renderMatrixTable(filtered) {
     const dimConfig = {
       ativo: { title: 'Ativo', prop: 'ativo', labels: ATIVOS },
+      lado: { title: 'Lado', prop: 'lado', labels: LADO_OPTS },
       horario: { title: 'Horário', prop: 'horario', labels: HORARIOS },
       liq: { title: 'Liquidez', prop: 'liq', labels: getAvailableLiqs() },
       of: { title: 'Order Flow (OF)', prop: 'of', labels: BIAS_OPTS },
@@ -1570,10 +1607,18 @@
       return `<span class="val-neu">${val || '-'}</span>`;
     };
 
+    const fmtLado = (val) => {
+      const norm = normalizeLado(val);
+      if (norm === 'Long') return '<span class="pill-pos">Long</span>';
+      if (norm === 'Short') return '<span class="pill-neg">Short</span>';
+      return `<span class="val-neu">${norm || '-'}</span>`;
+    };
+
     slice.forEach(t => {
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td>${t.ativo}</td>
+        <td>${fmtLado(t.lado)}</td>
         <td class="mono">${formatDateBR(t.data)}</td>
         <td>${t.dia || '-'}</td>
         <td>${t.mes || '-'}</td>
